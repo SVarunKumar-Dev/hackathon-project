@@ -1,0 +1,69 @@
+# Kaval AI monorepo. Each app also has its own .gitignore
+# (backend/, frontend/, mobile-app/); this file covers repo-wide files.
+
+# ---- Secrets: never commit ------------------------------------------------------
+.env
+.env.*
+!.env.example
+**/env/*.json
+!**/env/example.json
+*.pem
+*.p12
+*.key
+*.jks
+*.keystore
+key.properties
+service-account*.json
+*-credentials.json
+google-services.json
+GoogleService-Info.plist
+
+# ---- OS and editors -------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# ---- Python (backend) -----------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---- Node (frontend) ------------------------------------------------------------
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Flutter (mobile-app) -------------------------------------------------------
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+mobile-app/build/
+*.apk
+*.aab
+app.*.symbols
+app.*.map.json
+
+# ---- Firebase / Google Cloud ----------------------------------------------------
+.firebase/
+firebase-debug.log*
+firebase-debug.*.log
+ui-debug.log
+.runtimeconfig.json
+
+# ---- Logs -----------------------------------------------------------------------
+*.log
+logs/
