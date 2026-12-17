@@ -1,0 +1,120 @@
+/*
+ * Kaval AI theme: the ONLY place for colours, fonts and design tokens.
+ * Components and styles.css use these variables; never hard-code a colour elsewhere.
+ * Light theme only.
+ *
+ * Fonts are bundled (src/assets/fonts, SIL Open Font License) so they work offline.
+ * Tamil and Devanagari faces declare a unicode-range, so the browser only downloads
+ * them when that script is on the page.
+ */
+
+/* ---- Noto Sans (Latin) ---------------------------------------------------- */
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('./assets/fonts/NotoSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('./assets/fonts/NotoSans-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('./assets/fonts/NotoSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- Noto Sans Tamil ------------------------------------------------------ */
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  src: url('./assets/fonts/NotoSansTamil-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  src: url('./assets/fonts/NotoSansTamil-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  src: url('./assets/fonts/NotoSansTamil-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC;
+}
+
+/* ---- Noto Sans Devanagari (Hindi) ---------------------------------------- */
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  src: url('./assets/fonts/NotoSansDevanagari-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF, U+200C-200D, U+25CC, U+20B9;
+}
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  src: url('./assets/fonts/NotoSansDevanagari-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF, U+200C-200D, U+25CC, U+20B9;
+}
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  src: url('./assets/fonts/NotoSansDevanagari-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF, U+200C-200D, U+25CC, U+20B9;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Brand palette */
+  --color-primary: #0b7a6f;
+  --color-secondary: #f2a31b;
+  --color-dark: #073b3a;
+  --color-surface: #eaf4f1;
+  --color-background: #ffffff;
+  --color-text: #0b2a2b;
+  --color-muted: #526665;
+  --color-error: #c93c29;
+  --color-on-primary: #ffffff; /* text on Primary, Dark and Error */
+  --color-on-secondary: #073b3a; /* text on Secondary: always Dark, never white */
+  --color-border: #c5dcd6; /* hairlines on Surface */
+
+  /* Status labels (always shown with the word, not colour alone) */
+  --status-allow-bg: var(--color-primary);
+  --status-allow-text: var(--color-on-primary);
+  --status-block-bg: var(--color-error);
+  --status-block-text: var(--color-on-primary);
+  --status-review-bg: var(--color-surface);
+  --status-review-text: var(--color-dark);
+  --status-masked-bg: var(--color-secondary);
+  --status-masked-text: var(--color-on-secondary);
+
+  /* Typography */
+  --font-family: 'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-title: 700 22px / 1.4 var(--font-family);
+  --font-heading: 600 18px / 1.4 var(--font-family);
+  --font-body: 400 16px / 1.6 var(--font-family); /* tall line height: Indic marks are not clipped */
+  --font-caption: 400 13px / 1.5 var(--font-family);
+
+  /* Shape and spacing (multiples of 8) */
+  --radius: 12px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --touch-target: 48px;
+}

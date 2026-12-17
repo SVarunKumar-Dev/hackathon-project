@@ -1,0 +1,23 @@
+[project]
+name = "kaval-ai-gateway"
+version = "0.1.0"
+description = "Kaval AI: safety gateway for Indian banking chatbots (hackathon MVP, synthetic data only)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.168,<0.169",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "uvicorn>=0.56,<0.57",
+    "openai>=3.72,<4",
+    "anthropic>=2.20,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2,<10",
+    "httpx>=0.29,<0.30",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

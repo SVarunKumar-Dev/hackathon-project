@@ -1,0 +1,16 @@
+# Files NOT uploaded to Cloud Build by `gcloud run deploy --source backend`.
+# Mirrors .dockerignore so secrets and local environments never leave this machine.
+.gcloudignore
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+tests/
+eval/
+.DS_Store
+.git/

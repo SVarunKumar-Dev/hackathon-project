@@ -1,0 +1,316 @@
+/* Layout and components. Colours, fonts and sizes come from theme.css variables only. */
+
+:root {
+  font: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-wrap: anywhere; /* long words and Tamil/Hindi runs wrap instead of overflowing */
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-2);
+}
+
+h1 {
+  font: var(--font-title);
+  margin: 0;
+}
+
+h2,
+h3 {
+  font: var(--font-heading);
+  margin: 0 0 var(--space-1);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.small {
+  font: var(--font-caption);
+}
+
+.card {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+}
+
+/* ---- App bar ---------------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  min-height: 64px;
+  background: var(--color-dark);
+  color: var(--color-on-primary);
+  border-radius: var(--radius);
+}
+
+.topbar nav {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.topbar a,
+.topbar .link-button {
+  color: var(--color-on-primary);
+}
+
+a,
+.link-button {
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.link-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* ---- Forms ------------------------------------------------------------------ */
+
+.token-form {
+  max-width: 440px;
+  margin: 12vh auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+input,
+select,
+button[type='submit'] {
+  font: var(--font-body);
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button[type='submit'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button[type='submit']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Banners ---------------------------------------------------------------- */
+
+.banner {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  margin: var(--space-1) 0;
+  background: var(--color-background);
+  border: 1px solid currentColor;
+  border-left-width: 8px;
+}
+
+.banner-error {
+  color: var(--color-error);
+}
+
+.banner-ok {
+  color: var(--color-primary);
+}
+
+/* ---- Metrics ---------------------------------------------------------------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.metric-label {
+  color: var(--color-muted);
+  font: var(--font-caption);
+}
+
+.metric-value {
+  font: var(--font-title);
+  font-size: 32px;
+}
+
+.metric-allow .metric-value {
+  color: var(--color-primary);
+}
+
+.metric-block .metric-value {
+  color: var(--color-error);
+}
+
+.metric-review .metric-value {
+  color: var(--color-dark);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.counts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.counts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ---- Audit table ------------------------------------------------------------ */
+
+.table-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filters label {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  font-weight: 600;
+  background: var(--color-surface);
+}
+
+th,
+td {
+  text-align: left;
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+td.message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 240px;
+  max-width: 480px;
+}
+
+/* Status labels always carry the word; colour is a second cue. */
+.pill {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  font: var(--font-caption);
+  font-weight: 600;
+}
+
+.pill-allow {
+  background: var(--status-allow-bg);
+  color: var(--status-allow-text);
+}
+
+.pill-block {
+  background: var(--status-block-bg);
+  color: var(--status-block-text);
+}
+
+.pill-review {
+  background: var(--status-review-bg);
+  color: var(--status-review-text);
+  border: 1px solid var(--status-review-text);
+}
+
+.pill-masked {
+  background: var(--status-masked-bg);
+  color: var(--status-masked-text);
+}
+
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* ---- LLM settings ----------------------------------------------------------- */
+
+.llm-settings {
+  margin-top: var(--space-2);
+}
+
+.llm-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+}
+
+.llm-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 240px;
+}

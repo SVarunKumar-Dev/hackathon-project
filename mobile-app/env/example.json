@@ -1,0 +1,5 @@
+{
+  "BASE_URL": "http://10.0.2.2:8000",
+  "CUSTOMER_TOKEN_1": "replace-me",
+  "CUSTOMER_TOKEN_2": "replace-me"
+}
