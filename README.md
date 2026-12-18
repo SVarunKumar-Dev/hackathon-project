@@ -17,7 +17,7 @@ A safety gateway between customers and an AI banking chatbot. Customers write or
 | --- | --- | --- |
 | [`backend/`](backend/README.md) | The gateway API (`/v1/chat`, admin audit, metrics, LLM switch) | Python 3.11+, FastAPI, Pydantic |
 | [`frontend/`](frontend/README.md) | Admin dashboard: metrics, audit log, LLM provider switch | React 19, TypeScript, Vite |
-| [`mobile-app/`](mobile-app/README.md) | Customer chat app with push-to-talk voice | Flutter (Android) |
+| [`mobile-app/`](mobile-app/README.md) | Customer chat app (voice input built but turned off for now) | Flutter (Android) |
 
 ```
 Mobile app ──Bearer customer token──► POST /v1/chat ─┐
@@ -31,7 +31,10 @@ Web dashboard ──Bearer admin token──► /v1/audit       │  → LLM cla
 
 1. Authenticate the customer token. The customer id comes **only** from the token.
 2. Normalise the text (NFKC, zero-width characters, Indic digits).
-3. Mask Aadhaar, PAN and phone numbers, including numbers spoken as words.
+3. Mask Aadhaar (and the 16-digit Virtual ID next to a "VID" keyword), PAN and phone numbers
+   (mobile and landline), including numbers spoken as words. Spaces, dashes, dots, slashes or
+   underscores between digits, look-alike letters (Cyrillic `А`, `l` for `1`) and keycap emoji
+   digits are handled too; amounts, dates, card numbers and transaction IDs are left alone.
 4. Attack rules (no LLM call). A hit is blocked immediately.
 5. LLM safety classifier: `allow`, `block` or `review`.
 6. For `allow`: detect the intent (balance, transactions, card block, loan, branch hours),
@@ -97,8 +100,10 @@ flutter run --dart-define-from-file=env/dev.json
 
 On a real phone, use the computer's LAN IP in `BASE_URL` (same Wi-Fi) and a debug build.
 
-Debug APK: `flutter build apk --debug --dart-define-from-file=env/dev.json`
-→ `mobile-app/build/app/outputs/flutter-apk/app-debug.apk`.
+Debug APKs, one per CPU type (most phones: arm64-v8a):
+`flutter build apk --debug --split-per-abi --dart-define-from-file=env/dev.json`
+→ `mobile-app/build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk`.
+A release build (`--release --split-per-abi`) is about 18 MB instead of about 95 MB.
 
 ## Tests
 
@@ -132,6 +137,23 @@ cd backend && OPENAI_API_KEY=... python -m eval.evaluate eval/dataset.csv --spli
 | `KAVAL_CUSTOMER_TOKEN_1` | Asha Raman | ₹24,500.50 | XXXX4821 | Home loan HL-77201 |
 | `KAVAL_CUSTOMER_TOKEN_2` | Karthik Subramanian | ₹1,02,300.00 | XXXX9034 | None |
 
+## Project page and app QR codes
+
+`/project` on the dashboard site is a public overview (no sign-in, no API calls) with a QR
+code for the Android tester invite. iPhone is shown as "Coming soon". The QR image is a static
+file, `frontend/public/qr/android.svg`, so it works under the strict CSP. To change the link,
+update `ANDROID_INVITE_URL` in `frontend/src/components/ProjectPage.tsx` and regenerate:
+
+```bash
+python3 -m venv /tmp/qr && /tmp/qr/bin/pip install segno
+/tmp/qr/bin/python -c "import segno; segno.make('<invite link>', error='m', micro=False).save('frontend/public/qr/android.svg', scale=8, border=4, dark='#073b3a', xmldecl=False, title='Install Kaval AI for Android')"
+```
+
+## Voice input
+
+Voice is turned off in the app for now: the mic is shown greyed out with "Voice coming soon".
+To turn it back on, build with `--dart-define=VOICE_ENABLED=true`.
+
 ## Design
 
 Light theme. Colours and fonts live in one file per app:
@@ -145,6 +167,12 @@ Noto Sans with Noto Sans Tamil and Noto Sans Devanagari fallbacks is bundled in 
 - Tokens are demo tokens, not real authentication. A debug APK contains the customer tokens:
   share it only with your team and rotate the tokens after a demo.
 - Only masked text is sent to the LLM, stored in the audit log, or logged.
+- Dashboard: the admin token stays in this browser's `localStorage` until **Sign out** (or a
+  401/403). The production build sets a strict Content-Security-Policy. Use it on your own
+  machine only.
+- Mobile app: answered chats are kept per customer in encrypted on-device storage (Android
+  Keystore) until the app is uninstalled; backup and device transfer are disabled. Unsent or
+  failed messages, which hold raw text, are never stored.
 - Audit log and metrics are in memory and reset on restart. There is no database.
 - Paste LLM keys in the dashboard only over `localhost` or HTTPS.
 

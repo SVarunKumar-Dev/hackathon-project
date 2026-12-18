@@ -5,6 +5,7 @@ import '../../../../core/errors/result.dart';
 import '../../domain/entities/cancel_signal.dart';
 import '../../domain/entities/chat_enums.dart';
 import '../providers/chat_providers.dart';
+import 'chat_history_codec.dart';
 import 'chat_state.dart';
 
 class ChatController extends Notifier<ChatState> {
@@ -12,13 +13,47 @@ class ChatController extends Notifier<ChatState> {
   int _generation = 0;
   int _nextId = 0;
 
+  /// Serialises history writes so an older snapshot never overwrites a newer one.
+  Future<void> _saving = Future.value();
+
   @override
   ChatState build() {
     ref.onDispose(() {
       _generation++;
       _inFlight?.cancel();
     });
-    return const ChatState(customer: DemoCustomer.customer1);
+    const initial = DemoCustomer.customer1;
+    _loadHistory(initial, _generation);
+    return const ChatState(customer: initial);
+  }
+
+  /// Puts the stored history for [customer] before any messages sent while it
+  /// was loading. Storage errors give an empty history; they never reach the UI.
+  Future<void> _loadHistory(DemoCustomer customer, int generation) async {
+    List<ChatMessage> history;
+    try {
+      final serialized = await ref
+          .read(chatHistoryRepositoryProvider)
+          .read(customer);
+      history = ChatHistoryCodec.decode(serialized);
+    } on Object {
+      history = const [];
+    }
+    if (!ref.mounted || generation != _generation || history.isEmpty) return;
+    state = state.copyWith(messages: [...history, ...state.messages]);
+  }
+
+  void _saveHistory() {
+    final customer = state.customer;
+    final serialized = ChatHistoryCodec.encode(state.messages);
+    final store = ref.read(chatHistoryRepositoryProvider);
+    _saving = _saving.then((_) async {
+      try {
+        await store.write(customer, serialized);
+      } on Object {
+        // History is best effort; the chat keeps working without it.
+      }
+    });
   }
 
   /// Validates and sends [raw]. Returns false (and does nothing) if the text is
@@ -60,13 +95,15 @@ class ChatController extends Notifier<ChatState> {
     return true;
   }
 
-  /// Switches demo customer, cancelling any request and clearing the chat.
+  /// Switches demo customer, cancelling any request and clearing the chat,
+  /// then shows that customer's own stored history.
   void switchCustomer(DemoCustomer customer) {
     if (customer == state.customer) return;
     _generation++;
     _inFlight?.cancel();
     _inFlight = null;
     state = ChatState(customer: customer);
+    _loadHistory(customer, _generation);
   }
 
   Future<void> _dispatch(String id) async {
@@ -96,6 +133,7 @@ class ChatController extends Notifier<ChatState> {
             text: value.maskedMessage,
             status: MessageStatus.sent,
             decision: value.decision,
+            maskedEntities: value.maskedEntities,
           ),
         );
         state = state.copyWith(
@@ -110,6 +148,7 @@ class ChatController extends Notifier<ChatState> {
             ),
           ],
         );
+        _saveHistory();
       case Err(:final failure):
         if (failure is CancelledFailure) return;
         _replace(

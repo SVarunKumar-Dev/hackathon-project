@@ -12,6 +12,9 @@ _INVISIBLE = dict.fromkeys(
         0x2060, 0x2061, 0x2062, 0x2063, 0x2064,  # word joiner, invisible operators
         *range(0x2066, 0x206A),  # bidi isolates
         0xFEFF,  # zero-width no-break space / BOM
+        # Keycap emoji digits ("9️⃣" = 9 + VS16 + combining keycap): keep the digit.
+        0xFE0E, 0xFE0F,  # variation selectors (text / emoji style)
+        0x20E3,  # combining enclosing keycap
     ]
 )
 

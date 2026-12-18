@@ -314,3 +314,62 @@ td.message {
   gap: var(--space-1);
   flex: 1 1 240px;
 }
+
+/* ---- Project page (/project) ------------------------------------------------ */
+
+.project > section {
+  margin-bottom: var(--space-2);
+}
+
+.project-section-title {
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.project-hero p {
+  margin: var(--space-1) 0 0;
+}
+
+.project-steps li,
+.project ul li {
+  margin-bottom: var(--space-1);
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.app-card h3 {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.app-card ol {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.qr {
+  width: 200px;
+  height: 200px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-background);
+}
+
+.qr-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  font: var(--font-heading);
+  border-style: dashed;
+}
+
+.project th[scope='row'] {
+  white-space: nowrap;
+  vertical-align: top;
+}

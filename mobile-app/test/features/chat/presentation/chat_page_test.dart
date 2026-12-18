@@ -16,7 +16,7 @@ void main() {
   late ScriptedRepository repo;
   late FakeSpeechService speech;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {bool voice = true}) async {
     repo = ScriptedRepository();
     speech = FakeSpeechService();
     await tester.pumpWidget(
@@ -25,6 +25,9 @@ void main() {
           chatRepositoryProvider.overrideWithValue(repo),
           speechServiceProvider.overrideWithValue(speech),
           usingFakeRepositoryProvider.overrideWithValue(false),
+          // Voice tests below need the mic; the default (off) is tested
+          // separately in 'voice is off by default'.
+          voiceEnabledProvider.overrideWithValue(voice),
         ],
         child: const MaterialApp(home: ChatPage()),
       ),
@@ -43,6 +46,39 @@ void main() {
     await tester.pump();
     await tester.pump();
   }
+
+  testWidgets('voice is off by default: mic greyed out, says coming soon', (
+    tester,
+  ) async {
+    speech = FakeSpeechService();
+    // No voiceEnabledProvider override: this is what the shipped app does.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          chatRepositoryProvider.overrideWithValue(ScriptedRepository()),
+          speechServiceProvider.overrideWithValue(speech),
+          usingFakeRepositoryProvider.overrideWithValue(false),
+        ],
+        child: const MaterialApp(home: ChatPage()),
+      ),
+    );
+    final mic = find.byKey(const Key('mic-button'));
+    expect(mic, findsOneWidget);
+    expect(tester.widget<IconButton>(mic).onPressed, isNull);
+    expect(find.byTooltip('Voice coming soon'), findsOneWidget);
+
+    await tester.tap(mic, warnIfMissed: false);
+    await tester.pump();
+    expect(speech.listenedLocale, isNull);
+    expect(find.byKey(const Key('language-chip')), findsNothing);
+    // Typing still works.
+    await tester.enterText(find.byKey(const Key('message-field')), 'hi');
+    await tester.pump();
+    final send = tester.widget<IconButton>(
+      find.byKey(const Key('send-button')),
+    );
+    expect(send.onPressed, isNotNull);
+  });
 
   testWidgets('empty state and disabled send', (tester) async {
     await pump(tester);
@@ -76,6 +112,35 @@ void main() {
     expect(find.text('Got it'), findsOneWidget);
     expect(find.byKey(const Key('badge-allow')), findsNWidgets(2));
     expect(find.text('What the AI received'), findsOneWidget);
+  });
+
+  testWidgets('user bubble shows what was masked, highlighted', (tester) async {
+    await pump(tester);
+    await typeAndSend(tester, 'my pan ABCDE1234F');
+    // Not masked yet: no label while sending.
+    expect(find.byKey(const Key('badge-masked')), findsNothing);
+
+    await answer(
+      tester,
+      Success(reply(masked: 'my pan [PAN]', entities: [MaskedEntity.pan])),
+    );
+    // On the user's bubble and on the reply.
+    expect(find.byKey(const Key('badge-masked')), findsNWidgets(2));
+    expect(find.text('Masked: PAN'), findsNWidgets(2));
+    final rich = tester.widget<Text>(find.byKey(const Key('masked-text')));
+    final chip = (rich.textSpan! as TextSpan).children!
+        .cast<TextSpan>()
+        .singleWhere((s) => s.text == '[PAN]');
+    expect(chip.style!.backgroundColor, isNotNull);
+    expect(find.textContaining('ABCDE1234F'), findsNothing);
+  });
+
+  testWidgets('no Masked label when nothing was masked', (tester) async {
+    await pump(tester);
+    await typeAndSend(tester, 'hello');
+    await answer(tester, Success(reply(masked: 'hello')));
+    expect(find.byKey(const Key('badge-masked')), findsNothing);
+    expect(find.byKey(const Key('masked-text')), findsNothing);
   });
 
   testWidgets('error then Retry keeps a single user bubble', (tester) async {

@@ -62,6 +62,7 @@ export function Dashboard({
       <header className="topbar">
         <h1>Kaval AI</h1>
         <nav>
+          <a href="/project">Project</a>
           <a href={docsUrl} target="_blank" rel="noopener noreferrer">
             API docs (/docs)
           </a>

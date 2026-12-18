@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../data/datasources/chat_remote_data_source.dart';
+import '../../data/repositories/chat_history_repository_impl.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../data/repositories/fake_chat_repository.dart';
 import '../../domain/entities/chat_enums.dart';
+import '../../domain/repositories/chat_history_repository.dart';
 import '../../domain/repositories/chat_repository.dart';
 import '../controller/chat_controller.dart';
 import '../controller/chat_state.dart';
@@ -42,6 +44,14 @@ final chatRepositoryProvider = Provider<ChatRepository>((ref) {
       },
     ),
   );
+});
+
+/// On-device chat history. Encrypted storage only when talking to the real
+/// gateway; the offline fake mode (and tests) keep history in memory.
+final chatHistoryRepositoryProvider = Provider<ChatHistoryRepository>((ref) {
+  return ref.watch(backendModeProvider) == BackendMode.gateway
+      ? SecureChatHistoryRepository()
+      : InMemoryChatHistoryRepository();
 });
 
 final chatControllerProvider =

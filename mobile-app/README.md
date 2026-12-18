@@ -50,6 +50,8 @@ flutter test
 ## Notes
 
 - Messages are limited to 1000 Unicode code points, the same unit the gateway validates.
+- Voice is **off by default** (mic greyed out, "Voice coming soon"). Build with
+  `--dart-define=VOICE_ENABLED=true` to turn it on.
 - Voice: the transcript is added to the input box for editing and is never sent automatically.
   A message is sent as `inputMode: voice` only while the transcript is still in the text.
 - Retry is offered for offline, timeout, 503 and other server errors, but not for 401, 403 or 422.

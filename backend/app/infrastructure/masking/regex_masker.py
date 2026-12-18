@@ -6,12 +6,44 @@ from app.domain.interfaces import PiiMasker
 from app.infrastructure.masking import verhoeff
 from app.infrastructure.masking.spoken_digits import find_spoken_numbers
 
-# Separators between digit groups: whitespace or hyphen.
-_AADHAAR_RE = re.compile(r"(?<!\d)\d(?:[\s-]?\d){11}(?!\d)")
-_PHONE_RE = re.compile(r"(?<!\d)(?:(?:\+|00)?91[\s-]?|0)?[6-9]\d(?:[\s-]?\d){8}(?!\d)")
-_PAN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{5}[\s-]?\d{4}[\s-]?[A-Za-z](?![A-Za-z0-9])")
+# Separators between digit groups: whitespace, hyphen or en/em dash, dot, slash,
+# underscore. At most one separator character between two digits.
+_SEP = r"[\s\-‐-―./_]"
+_AADHAAR_RE = re.compile(rf"(?<!\d)\d(?:{_SEP}?\d){{11}}(?!\d)")
+# Virtual ID: a 16-digit stand-in for Aadhaar. Only masked next to a VID keyword,
+# so a 16-digit card number is never reported as Aadhaar.
+_VID_RE = re.compile(rf"(?<!\d)\d(?:{_SEP}?\d){{15}}(?!\d)")
+# The first two digits must touch, so a date like "9-8-2025 10 30" is not a phone.
+_PHONE_RE = re.compile(
+    rf"(?<!\d)(?:\(?(?:\+|00)?91\)?{_SEP}?|0)?[6-9]\d(?:{_SEP}?\d){{8}}(?!\d)"
+)
+# Digit-by-digit with one repeated separator: "9 8 7 6 5 4 3 2 1 0", "9.8.7...".
+_PHONE_SPACED_RE = re.compile(rf"(?<!\d)[6-9]({_SEP})\d(?:\1\d){{8}}(?!\d)")
+# Landline: 0 + STD code (2-4 digits) + subscriber number, 11 digits in total.
+_LANDLINE_RE = re.compile(
+    rf"(?<!\d)\(?0[1-9]\d{{1,3}}\)?{_SEP}?\d{{3,4}}{_SEP}?\d{{3,4}}(?!\d)"
+)
+# PAN digit slots also accept look-alike letters (O for 0, I/l for 1); see _pans.
+_PAN_RE = re.compile(
+    rf"(?<![A-Za-z0-9])[A-Za-z]{{5}}{_SEP}?[0-9OIl]{{4}}{_SEP}?[A-Za-z](?![A-Za-z0-9])"
+)
+# Character-by-character with one repeated separator: "A B C D E 1 2 3 4 F".
+_PAN_SPACED_RE = re.compile(
+    rf"(?<![A-Za-z0-9])[A-Za-z]({_SEP})[A-Za-z](?:\1[A-Za-z]){{3}}(?:\1\d){{4}}\1[A-Za-z]"
+    rf"(?![A-Za-z0-9])"
+)
 
-_AADHAAR_KEYWORD = re.compile(r"aa?dh?aa?r|uidai|\buid\b|आधार|ஆதார", re.IGNORECASE)
+# Cyrillic and Greek letters that look like Latin ones ("АВСDЕ1234F"). Mapped one
+# character to one character, so match positions stay valid in the original text.
+_CONFUSABLES = str.maketrans(
+    "АВЕЅІЈКМНОРСТХУаеіјорсхуѕԁԛԝΑΒΕΖΗΙΚΜΝΟΡΤΥΧον",
+    "ABESIJKMHOPCTXYaeijopcxysdqwABEZHIKMNOPTYXov",
+)
+
+_AADHAAR_KEYWORD = re.compile(
+    r"aa?dh?aa?r|uidai|\buid\b|identity|e-?kyc|आधार|ஆதார", re.IGNORECASE
+)
+_VID_KEYWORD = re.compile(r"\bvid\b|virtual\s*id|aa?dh?aa?r|uidai|आधार|ஆதார", re.IGNORECASE)
 _ACCOUNT_KEYWORD = re.compile(r"account|a/c|acct|खाता|खाते|கணக்கு", re.IGNORECASE)
 _CURRENCY_BEFORE = re.compile(r"(?:₹|\brs\.?|\binr|rupees?|रु\.?|रुपये|ரூ\.?)\s*$", re.IGNORECASE)
 _CURRENCY_AFTER = re.compile(r"\s*(?:rupees?\b|rs\b|inr\b|₹|रुपये|रुपए|ரூபாய்)", re.IGNORECASE)
@@ -22,11 +54,13 @@ _BEFORE_WINDOW = 40
 _AFTER_WINDOW = 25
 
 # Lower number wins when candidate spans overlap.
-_PRIORITY_SPOKEN = -1
+_PRIORITY_SPOKEN = -2
+_PRIORITY_VID = -1  # beats the 12-digit Aadhaar match inside a 16-digit VID
 _PRIORITY_AADHAAR_CONTEXT = 0
 _PRIORITY_PHONE = 1
 _PRIORITY_AADHAAR_CHECKSUM = 2
 _PRIORITY_PAN = 3
+_PRIORITY_LANDLINE = 4
 
 
 @dataclass(frozen=True)
@@ -64,8 +98,9 @@ class RegexPiiMasker(PiiMasker):
         spans = [
             *self._spoken(text),
             *self._aadhaar(text),
+            *self._vids(text),
             *self._phones(text),
-            *self._pans(text),
+            *self._pans(text.translate(_CONFUSABLES)),
         ]
 
         accepted: list[_Span] = []
@@ -112,20 +147,46 @@ class RegexPiiMasker(PiiMasker):
             _Span(n.start, n.end, n.entity, _PRIORITY_SPOKEN) for n in find_spoken_numbers(text)
         ]
 
+    def _vids(self, text: str) -> list[_Span]:
+        spans: list[_Span] = []
+        for m in _VID_RE.finditer(text):
+            start, end = m.span()
+            before = text[max(0, start - _BEFORE_WINDOW) : start]
+            if _VID_KEYWORD.search(before) or _VID_KEYWORD.search(text[end : end + _AFTER_WINDOW]):
+                spans.append(_Span(start, end, EntityType.AADHAAR, _PRIORITY_VID))
+        return spans
+
     def _phones(self, text: str) -> list[_Span]:
-        return [
+        spans = [
             _Span(m.start(), m.end(), EntityType.PHONE, _PRIORITY_PHONE)
-            for m in _PHONE_RE.finditer(text)
+            for regex in (_PHONE_RE, _PHONE_SPACED_RE)
+            for m in regex.finditer(text)
             if not _is_amount(text, m.start(), m.end())
         ]
+        spans += [
+            _Span(m.start(), m.end(), EntityType.PHONE, _PRIORITY_LANDLINE)
+            for m in _LANDLINE_RE.finditer(text)
+            if len(_digits(m.group())) == 11 and not _is_amount(text, m.start(), m.end())
+        ]
+        return spans
 
-    def _pans(self, text: str) -> list[_Span]:
+    def _pans(self, skeleton: str) -> list[_Span]:
+        """`skeleton` is the text with look-alike letters mapped to Latin, same length."""
         spans: list[_Span] = []
-        for m in _PAN_RE.finditer(text):
+        for m in _PAN_RE.finditer(skeleton):
             raw = m.group()
-            separated = any(c in " \t\n-" for c in raw)
+            digit_slots = _digits(raw)
+            # Look-alike letters are allowed in the 4 digit slots, but at least 2 must be
+            # real digits, so an ordinary 10-letter word is never a PAN.
+            if len(digit_slots) < 2:
+                continue
+            separated = any(not c.isalnum() for c in raw)
             # "March 2024 a ..." is prose, not a PAN: skip separated, non-uppercase, year-like.
-            if separated and not raw.isupper() and _YEAR.fullmatch(_digits(raw)):
+            if separated and not raw.isupper() and _YEAR.fullmatch(digit_slots):
                 continue
             spans.append(_Span(m.start(), m.end(), EntityType.PAN, _PRIORITY_PAN))
+        spans += [
+            _Span(m.start(), m.end(), EntityType.PAN, _PRIORITY_PAN)
+            for m in _PAN_SPACED_RE.finditer(skeleton)
+        ]
         return spans

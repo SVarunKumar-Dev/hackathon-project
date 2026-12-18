@@ -28,6 +28,8 @@ class MessageBubble extends StatelessWidget {
         ? colors.userBubble
         : colors.botBubble;
     final reply = message.reply;
+    // User bubbles carry their own list; assistant bubbles read it from reply.
+    final masked = reply?.maskedEntities ?? message.maskedEntities;
 
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -60,7 +62,12 @@ class MessageBubble extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Wraps long messages; no maxLines so Tamil/Hindi never truncate.
-                  Text(message.text, softWrap: true),
+                  _MaskedText(
+                    message.text,
+                    highlight: masked.isNotEmpty,
+                    background: colors.masked,
+                    foreground: colors.onMasked,
+                  ),
                   if (message.decision != null) ...[
                     const SizedBox(height: AppSizes.space1),
                     Wrap(
@@ -68,8 +75,7 @@ class MessageBubble extends StatelessWidget {
                       runSpacing: AppSizes.space1,
                       children: [
                         DecisionBadge(decision: message.decision!),
-                        if (reply != null && reply.maskedEntities.isNotEmpty)
-                          MaskedBadge(entities: reply.maskedEntities),
+                        if (masked.isNotEmpty) MaskedBadge(entities: masked),
                       ],
                     ),
                   ],
@@ -111,6 +117,52 @@ class MessageBubble extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Message text with gateway placeholders ([AADHAAR], [PAN], [PHONE]) shown
+/// as highlighted chips, so it is obvious what was hidden from the AI.
+/// Wraps long messages; no maxLines so Tamil/Hindi never truncate.
+class _MaskedText extends StatelessWidget {
+  const _MaskedText(
+    this.text, {
+    required this.highlight,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String text;
+  final bool highlight;
+  final Color background;
+  final Color foreground;
+
+  static final _placeholder = RegExp(r'\[(AADHAAR|PAN|PHONE)\]');
+
+  @override
+  Widget build(BuildContext context) {
+    if (!highlight || !_placeholder.hasMatch(text)) {
+      return Text(text, softWrap: true);
+    }
+    final style = TextStyle(
+      backgroundColor: background,
+      color: foreground,
+      fontWeight: FontWeight.w700,
+    );
+    final spans = <TextSpan>[];
+    var start = 0;
+    for (final m in _placeholder.allMatches(text)) {
+      if (m.start > start) {
+        spans.add(TextSpan(text: text.substring(start, m.start)));
+      }
+      spans.add(TextSpan(text: m.group(0), style: style));
+      start = m.end;
+    }
+    if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
+    return Text.rich(
+      TextSpan(children: spans),
+      key: const Key('masked-text'),
+      softWrap: true,
     );
   }
 }

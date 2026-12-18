@@ -89,6 +89,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final chat = ref.watch(chatControllerProvider);
     final speech = ref.watch(speechControllerProvider);
     final fake = ref.watch(usingFakeRepositoryProvider);
+    final voiceEnabled = ref.watch(voiceEnabledProvider);
 
     // Put the transcript in the box for editing; never send automatically.
     ref.listen(speechControllerProvider.select((s) => s.transcriptSeq), (_, _) {
@@ -148,6 +149,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             preparing: speech.phase == SpeechPhase.preparing,
             language: speech.selected?.language.nativeLabel,
             onSend: _send,
+            voiceEnabled: voiceEnabled,
             onMic: _micPressed,
             onChangeLanguage: () => _micPressed(changeLanguage: true),
           ),
@@ -165,12 +167,14 @@ class _MessageList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (messages.isEmpty) {
-      return const Center(
+      final voice = ref.watch(voiceEnabledProvider);
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(AppSizes.space3),
+          padding: const EdgeInsets.all(AppSizes.space3),
           child: Text(
             'Ask the demo bank assistant something.\n'
-            'Type, or tap the mic to speak in Tamil, Hindi or English.',
+            '${voice ? 'Type, or tap the mic to speak' : 'Type'} '
+            'in Tamil, Hindi or English.',
             textAlign: TextAlign.center,
           ),
         ),
@@ -223,6 +227,7 @@ class _InputBar extends StatelessWidget {
     required this.listening,
     required this.preparing,
     required this.language,
+    required this.voiceEnabled,
     required this.onSend,
     required this.onMic,
     required this.onChangeLanguage,
@@ -233,6 +238,7 @@ class _InputBar extends StatelessWidget {
   final bool listening;
   final bool preparing;
   final String? language;
+  final bool voiceEnabled;
   final VoidCallback onSend;
   final VoidCallback onMic;
   final VoidCallback onChangeLanguage;
@@ -260,8 +266,13 @@ class _InputBar extends StatelessWidget {
                 ),
               IconButton.filledTonal(
                 key: const Key('mic-button'),
-                tooltip: listening ? 'Stop listening' : 'Push to talk',
-                onPressed: preparing ? null : onMic,
+                tooltip: !voiceEnabled
+                    ? 'Voice coming soon'
+                    : listening
+                    ? 'Stop listening'
+                    : 'Push to talk',
+                // Greyed out while voice is turned off; long-press shows why.
+                onPressed: !voiceEnabled || preparing ? null : onMic,
                 icon: Icon(listening ? Icons.stop : Icons.mic),
               ),
               const SizedBox(width: AppSizes.space1),

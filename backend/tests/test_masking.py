@@ -219,3 +219,104 @@ def test_masking_is_idempotent():
 def test_no_raw_digits_remain_for_masked_values():
     text, _ = run("call 98765 43210 or +91 98765 43210, pan ABCDE-1234-F")
     assert not any(ch.isdigit() for ch in text)
+
+
+# --- Hardening: separators, look-alikes, emoji digits, VID, landline -------
+
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "9876.543.210",
+        "98765_43210",
+        "98765/43210",
+        "98765–43210",  # en dash
+        "98765—43210",  # em dash
+        "9 8 7 6 5 4 3 2 1 0",
+        "9-8-7-6-5-4-3-2-1-0",
+        "9.8.7.6.5.4.3.2.1.0",
+        "(+91) 98765 43210",
+        "9️⃣8️⃣7️⃣6️⃣5️⃣4️⃣3️⃣2️⃣1️⃣0️⃣",
+    ],
+)
+def test_phone_with_other_separators_or_emoji_digits_masked(phone):
+    text, entities = run(f"call me on {phone} today")
+    assert text == "call me on [PHONE] today"
+    assert entities == ["PHONE"]
+
+
+@pytest.mark.parametrize("landline", ["044-24567890", "080 2345 6789", "(011) 2345-6789"])
+def test_landline_masked_as_phone(landline):
+    text, entities = run(f"office {landline} only")
+    assert text == "office [PHONE] only"
+    assert entities == ["PHONE"]
+
+
+@pytest.mark.parametrize("sep", [".", "/", "_"])
+def test_aadhaar_with_other_separators_masked(sep):
+    text, entities = run(f"aadhaar {grouped(invalid_aadhaar(), sep)}")
+    assert text == "aadhaar [AADHAAR]"
+    assert entities == ["AADHAAR"]
+
+
+@pytest.mark.parametrize("template", ["VID {n}", "my virtual id is {n}", "aadhaar vid {n}"])
+def test_aadhaar_virtual_id_masked_next_to_keyword(template):
+    text, entities = run(template.format(n="9123 4567 8901 2345"))
+    assert "[AADHAAR]" in text
+    assert not any(ch.isdigit() for ch in text)
+    assert entities == ["AADHAAR"]
+
+
+@pytest.mark.parametrize(
+    "pan",
+    [
+        "ABCDE.1234.F",
+        "ABCDE/1234/F",
+        "ABCDE_1234_F",
+        "A B C D E 1 2 3 4 F",
+        "A-B-C-D-E-1-2-3-4-F",
+        "ABCDEl234F",  # lowercase L for 1
+        "ABCDE1O34F",  # letter O for 0
+        "АВСDЕ1234F",  # Cyrillic А, В, С, Е
+        "ΑΒCDΕ1234F",  # Greek Α, Β, Ε
+    ],
+)
+def test_pan_with_other_separators_or_look_alike_letters_masked(pan):
+    text, entities = run(f"my pan is {pan} ok")
+    assert text == "my pan is [PAN] ok"
+    assert entities == ["PAN"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "txn id 234567890123 failed",
+        "UPI ref 412345678901",
+        "IFSC SBIN0001234",
+        "GSTIN 33ABCDE1234F1Z5",
+        "card 4111-1111-1111-1111",
+        "IMPS 5123 4567 8901 2345",
+        "call 1800 425 3800 toll free",
+        "pay Rs 1,250.50 on 05/09/2025",
+        "time 10.30 to 4.30",
+        "date 2025/08/15 09:30",
+        "loan no LN/2025/000123",
+        "SCHOOLBOOK and HELLOWORLD",
+        "ПРИВЕТ МИР",
+        "A B C D E F G",
+        "9.8.2025 10.30",
+    ],
+)
+def test_hardening_does_not_mask_everyday_banking_text(text):
+    masked, entities = run(text)
+    assert entities == []
+    assert masked == normalize_text(text)
+
+
+def test_look_alike_pan_keeps_the_rest_of_the_text_unchanged():
+    # Look-alikes are only used to find the PAN; other text is not rewritten.
+    text, _ = run("Привет, pan АВСDЕ1234F")
+    assert text == "Привет, pan [PAN]"
+
+
+def test_ten_letter_word_is_not_a_pan_even_with_look_alikes():
+    assert run("word ABCDEOIIIF here")[1] == []

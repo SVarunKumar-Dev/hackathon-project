@@ -10,6 +10,10 @@ class AppConfig {
   /// Offline UI work only: `--dart-define=USE_FAKE_REPO=true`. Never set for the demo.
   static const useFakeRepo = bool.fromEnvironment('USE_FAKE_REPO');
 
+  /// Voice input is off until it is ready: the mic shows "Voice coming soon".
+  /// Turn on with `--dart-define=VOICE_ENABLED=true`.
+  static const voiceEnabled = bool.fromEnvironment('VOICE_ENABLED');
+
   static bool get isConfigured =>
       baseUrl.isNotEmpty &&
       customerToken1.isNotEmpty &&

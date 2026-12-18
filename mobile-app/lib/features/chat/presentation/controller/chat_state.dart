@@ -6,7 +6,9 @@ enum MessageRole { user, assistant }
 
 enum MessageStatus { sending, sent, failed }
 
-/// A single bubble. Held in memory only; never persisted or logged.
+/// A single bubble. Never logged. Answered bubbles (status `sent`, already
+/// masked by the gateway) are kept in encrypted on-device history; sending or
+/// failed bubbles, which hold raw text, are never stored (ChatHistoryCodec).
 class ChatMessage {
   const ChatMessage({
     required this.id,
@@ -17,6 +19,7 @@ class ChatMessage {
     this.decision,
     this.failure,
     this.reply,
+    this.maskedEntities = const [],
   });
 
   final String id;
@@ -30,12 +33,16 @@ class ChatMessage {
   /// Gateway details; set on assistant bubbles only.
   final ChatReply? reply;
 
+  /// On user bubbles: what the gateway replaced before the AI saw the text.
+  final List<MaskedEntity> maskedEntities;
+
   ChatMessage copyWith({
     String? text,
     MessageStatus? status,
     Decision? decision,
     Failure? failure,
     bool clearFailure = false,
+    List<MaskedEntity>? maskedEntities,
   }) {
     return ChatMessage(
       id: id,
@@ -46,6 +53,7 @@ class ChatMessage {
       decision: decision ?? this.decision,
       failure: clearFailure ? null : (failure ?? this.failure),
       reply: reply,
+      maskedEntities: maskedEntities ?? this.maskedEntities,
     );
   }
 }

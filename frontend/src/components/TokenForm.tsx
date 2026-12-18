@@ -27,7 +27,7 @@ export function TokenForm({ onSubmit, problem = null }: Props) {
     <form className="card token-form" onSubmit={handleSubmit}>
       <h2>Admin sign-in</h2>
       <p className="muted">
-        Enter the admin token. It is kept in memory only and is lost when you reload the page.
+        Enter the admin token. You stay signed in on this browser until you sign out.
       </p>
       {problem && (
         <p role="alert" className="banner banner-error">
@@ -46,6 +46,9 @@ export function TokenForm({ onSubmit, problem = null }: Props) {
       <button type="submit" disabled={!value.trim()}>
         Connect
       </button>
+      <p className="small">
+        New here? <a href="/project">Read about the project and get the app</a>
+      </p>
     </form>
   )
 }
