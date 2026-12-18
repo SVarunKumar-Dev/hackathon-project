@@ -373,3 +373,76 @@ td.message {
   white-space: nowrap;
   vertical-align: top;
 }
+
+/* ---- Architecture page (/architecture) -------------------------------------- */
+
+.arch-svg {
+  display: block;
+  width: 100%;
+  min-width: 860px; /* stays readable on phones: the container scrolls */
+  height: auto;
+}
+
+.arch-box {
+  fill: var(--color-background);
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+}
+
+.arch-box-accent {
+  fill: var(--color-primary);
+}
+
+.arch-zone {
+  fill: var(--color-surface);
+  stroke: var(--color-dark);
+  stroke-dasharray: 6 4;
+}
+
+.arch-title,
+.arch-line,
+.arch-label {
+  text-anchor: middle;
+  fill: var(--color-text);
+  font: var(--font-caption);
+}
+
+.arch-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.arch-line,
+.arch-label {
+  fill: var(--color-muted);
+}
+
+.arch-on-accent {
+  fill: var(--color-on-primary);
+}
+
+.arch-arrow {
+  fill: none;
+  stroke: var(--color-dark);
+  stroke-width: 1.5;
+}
+
+.arch-head {
+  fill: var(--color-dark);
+}
+
+.arch-flow li {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.arch-flow li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.arch-flow li p {
+  margin: 0;
+}

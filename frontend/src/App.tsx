@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { ArchitecturePage } from './components/ArchitecturePage'
 import { Dashboard } from './components/Dashboard'
 import { ProjectPage } from './components/ProjectPage'
 import { TokenForm, type AuthProblem } from './components/TokenForm'
@@ -34,13 +35,23 @@ function clearToken(): void {
 /** Public, sign-in-free project overview. */
 export const PROJECT_PATH = '/project'
 
-function isProjectPath(): boolean {
-  return window.location.pathname.replace(/\/+$/, '') === PROJECT_PATH
+/** Unlisted: shared by link only. Do not link to it from any screen. */
+export const ARCHITECTURE_PATH = '/architecture'
+
+function currentPath(): string {
+  return window.location.pathname.replace(/\/+$/, '')
 }
 
 export default function App() {
-  // The project page is public: it never reads the token or calls the API.
-  if (isProjectPath()) {
+  // These pages are public: they never read the token or call the API.
+  if (currentPath() === ARCHITECTURE_PATH) {
+    return (
+      <main>
+        <ArchitecturePage />
+      </main>
+    )
+  }
+  if (currentPath() === PROJECT_PATH) {
     return (
       <main>
         <ProjectPage />

@@ -149,6 +149,12 @@ python3 -m venv /tmp/qr && /tmp/qr/bin/pip install segno
 /tmp/qr/bin/python -c "import segno; segno.make('<invite link>', error='m', micro=False).save('frontend/public/qr/android.svg', scale=8, border=4, dark='#073b3a', xmldecl=False, title='Install Kaval AI for Android')"
 ```
 
+## Architecture page
+
+`/architecture` shows the system diagram, chat pipeline and design decisions. It is unlisted:
+no screen links to it and search engines are told not to index it. It is not private, so
+anyone with the link can open it. Keep project ids, account names and secrets off the page.
+
 ## Voice input
 
 Voice is turned off in the app for now: the mic is shown greyed out with "Voice coming soon".
