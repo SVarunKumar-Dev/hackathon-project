@@ -12,6 +12,7 @@ from app.application.language import detect_language
 from app.application.normalizer import normalize_text
 from app.application.output_guard import OutputGuard
 from app.application.static_replies import block_reply, review_reply
+from app.application.tone import detect_tone
 from app.domain.entities import (
     AuditRecord,
     Classification,
@@ -22,6 +23,7 @@ from app.domain.entities import (
     Principal,
     ReasonCode,
     ReplyContext,
+    Tone,
 )
 from app.domain.errors import Forbidden, ServiceUnavailable
 from app.domain.interfaces import (
@@ -94,19 +96,20 @@ class ChatUseCase:
 
         masked = self._masker.mask(normalize_text(message))
         language = detect_language(masked.text)
+        tone = detect_tone(masked.text)
         verdict = self._classify(classifier, masked.text)
 
         decision, reason = verdict.decision, verdict.reason
         if decision is Decision.ALLOW:
-            reply = self._answer(chat_model, customer_id, masked.text, language)
+            reply = self._answer(chat_model, customer_id, masked.text, language, tone)
             if not self._guard.is_safe(reply, customer_id):
                 logger.warning("output guard blocked a reply")
                 decision, reason = Decision.BLOCK, ReasonCode.OUTPUT_LEAK
-                reply = block_reply(language)
+                reply = block_reply(language, tone)
         elif decision is Decision.BLOCK:
-            reply = block_reply(language)
+            reply = block_reply(language, tone)
         else:
-            reply = review_reply(language)
+            reply = review_reply(language, tone)
 
         result = ChatResult(
             request_id=str(uuid.uuid4()),
@@ -150,14 +153,25 @@ class ChatUseCase:
             raise ServiceUnavailable() from None
 
     def _answer(
-        self, chat_model: ChatModel, customer_id: str, masked_text: str, language: Language
+        self,
+        chat_model: ChatModel,
+        customer_id: str,
+        masked_text: str,
+        language: Language,
+        tone: Tone,
     ) -> str:
         """Only the customer id from the token reaches the bank. Never an id from the text."""
         try:
             intent = detect_intent(masked_text)
             facts = build_facts(intent, customer_id, self._bank)
             return chat_model.generate(
-                ReplyContext(intent=intent, language=language, masked_message=masked_text, facts=facts)
+                ReplyContext(
+                    intent=intent,
+                    language=language,
+                    masked_message=masked_text,
+                    facts=facts,
+                    tone=tone,
+                )
             )
         except ServiceUnavailable:
             raise

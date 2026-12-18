@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DECISIONS, LANGUAGES, type AuditItem, type Decision, type Language } from '../api/types'
+import { Icon } from './Icon'
 
 type DecisionFilter = Decision | 'all'
 type LanguageFilter = Language | 'all'
@@ -17,7 +18,10 @@ export function AuditTable({ items }: { items: AuditItem[] }) {
   return (
     <section className="card" aria-label="Recent audit items">
       <div className="table-header">
-        <h3>Recent audit items</h3>
+        <h3 className="card-title">
+          <Icon name="activity" />
+          Recent audit items
+        </h3>
         <div className="filters">
           <label>
             Decision
@@ -51,9 +55,15 @@ export function AuditTable({ items }: { items: AuditItem[] }) {
       </div>
 
       {items.length === 0 ? (
-        <p className="muted">No audit items yet.</p>
+        <p className="empty">
+          <Icon name="empty" size={28} />
+          No audit items yet.
+        </p>
       ) : visible.length === 0 ? (
-        <p className="muted">No items match the current filters.</p>
+        <p className="empty">
+          <Icon name="empty" size={28} />
+          No items match the current filters.
+        </p>
       ) : (
         <div className="table-scroll">
           <table>
@@ -66,7 +76,7 @@ export function AuditTable({ items }: { items: AuditItem[] }) {
                 <th>Mode</th>
                 <th>Masked message</th>
                 <th>Entities</th>
-                <th>Latency</th>
+                <th className="num">Latency</th>
               </tr>
             </thead>
             <tbody>
@@ -74,11 +84,19 @@ export function AuditTable({ items }: { items: AuditItem[] }) {
                 <tr key={i.requestId}>
                   <td>{formatTime(i.timestamp)}</td>
                   <td>
-                    <span className={`pill pill-${i.decision}`}>{i.decision}</span>
+                    <span className={`pill pill-${i.decision}`}>
+                      <Icon name={i.decision} size={14} />
+                      {i.decision}
+                    </span>
                   </td>
-                  <td>{i.reasonCode ?? '—'}</td>
+                  <td>{i.reasonCode ? <code className="reason">{i.reasonCode}</code> : '—'}</td>
                   <td>{i.language}</td>
-                  <td>{i.inputMode}</td>
+                  <td>
+                    <span className="with-icon">
+                      <Icon name={i.inputMode} size={16} />
+                      {i.inputMode}
+                    </span>
+                  </td>
                   {/* Plain text node: React escapes it; never inject as HTML. */}
                   <td className="message">{i.maskedMessage}</td>
                   <td>
@@ -86,6 +104,7 @@ export function AuditTable({ items }: { items: AuditItem[] }) {
                       <span className="chips">
                         {i.maskedEntities.map((e) => (
                           <span key={e} className="pill pill-masked">
+                            <Icon name={e} size={14} />
                             {e}
                           </span>
                         ))}
@@ -94,7 +113,7 @@ export function AuditTable({ items }: { items: AuditItem[] }) {
                       '—'
                     )}
                   </td>
-                  <td>{i.gatewayLatencyMs} ms</td>
+                  <td className="num">{i.gatewayLatencyMs} ms</td>
                 </tr>
               ))}
             </tbody>

@@ -39,6 +39,8 @@ Web dashboard ──Bearer admin token──► /v1/audit       │  → LLM cla
 5. LLM safety classifier: `allow`, `block` or `review`.
 6. For `allow`: detect the intent (balance, transactions, card block, loan, branch hours),
    fetch only this customer's data, and have the LLM write the reply in the customer's language.
+   The reply also follows the customer's tone (casual, polite or neutral). If it comes back in
+   the wrong language or mixes languages, the LLM is asked to correct it once.
 7. Output guard: PII, system-prompt text or another customer's data turns the reply into a block.
 8. Audit the decision (masked text only). Any LLM failure returns **503** (fail closed).
 
@@ -148,6 +150,11 @@ update `ANDROID_INVITE_URL` in `frontend/src/components/ProjectPage.tsx` and reg
 python3 -m venv /tmp/qr && /tmp/qr/bin/pip install segno
 /tmp/qr/bin/python -c "import segno; segno.make('<invite link>', error='m', micro=False).save('frontend/public/qr/android.svg', scale=8, border=4, dark='#073b3a', xmldecl=False, title='Install Kaval AI for Android')"
 ```
+
+## Roadmap page
+
+`/roadmap` is public and linked from `/project`: what is done, the latest work and what is
+planned. Edit the list in `frontend/src/components/RoadmapPage.tsx`.
 
 ## Architecture page
 

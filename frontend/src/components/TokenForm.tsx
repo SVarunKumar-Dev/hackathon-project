@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Icon } from './Icon'
 
 export type AuthProblem = 'unauthorized' | 'forbidden' | null
 
@@ -25,6 +26,9 @@ export function TokenForm({ onSubmit, problem = null }: Props) {
 
   return (
     <form className="card token-form" onSubmit={handleSubmit}>
+      <span className="brand-mark">
+        <Icon name="shield" size={28} />
+      </span>
       <h2>Admin sign-in</h2>
       <p className="muted">
         Enter the admin token. You stay signed in on this browser until you sign out.

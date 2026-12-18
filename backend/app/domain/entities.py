@@ -14,6 +14,12 @@ class Language(StrEnum):
     UNKNOWN = "unknown"
 
 
+class Tone(StrEnum):
+    CASUAL = "casual"
+    POLITE = "polite"
+    NEUTRAL = "neutral"
+
+
 class Intent(StrEnum):
     BALANCE = "balance"
     RECENT_TRANSACTIONS = "recent_transactions"
@@ -59,6 +65,7 @@ class ReplyContext:
     language: Language
     masked_message: str
     facts: dict[str, Any] = field(default_factory=dict)
+    tone: Tone = Tone.NEUTRAL
 
 
 class Decision(StrEnum):

@@ -103,6 +103,17 @@
   --status-masked-bg: var(--color-secondary);
   --status-masked-text: var(--color-on-secondary);
 
+  /* Dashboard: soft backgrounds behind icons and labels, and a third status colour */
+  --color-review: #2b62a8;
+  --color-error-dark: #9c2a1a; /* text on the error tint */
+  --tint-primary: #e0f2ee;
+  --tint-error: #fbe8e5;
+  --tint-review: #e6eefa;
+  --tint-secondary: #fdf0d9;
+  --color-sidebar-text: #cfe3df; /* on Dark */
+  --color-sidebar-hover: #125250;
+  --shadow-card: 0 1px 2px rgb(7 59 58 / 6%), 0 4px 16px rgb(7 59 58 / 6%);
+
   /* Typography */
   --font-family: 'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-title: 700 22px / 1.4 var(--font-family);

@@ -1,4 +1,5 @@
 import { ApiError } from '../api/client'
+import { Icon } from './Icon'
 
 function describeError(error: unknown): string {
   if (error instanceof ApiError) {
@@ -23,7 +24,8 @@ function describeError(error: unknown): string {
 export function StatusBanner({ error }: { error: unknown }) {
   if (!error) return null
   return (
-    <p role="alert" className="banner banner-error">
+    <p role="alert" className="banner banner-error with-icon">
+      <Icon name="warning" />
       {describeError(error)}
     </p>
   )

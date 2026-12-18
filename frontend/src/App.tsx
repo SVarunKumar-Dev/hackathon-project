@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { ArchitecturePage } from './components/ArchitecturePage'
 import { Dashboard } from './components/Dashboard'
 import { ProjectPage } from './components/ProjectPage'
+import { RoadmapPage } from './components/RoadmapPage'
 import { TokenForm, type AuthProblem } from './components/TokenForm'
 
 /** localStorage key for the admin token. Kept until Sign out or a 401/403. */
@@ -38,6 +39,9 @@ export const PROJECT_PATH = '/project'
 /** Unlisted: shared by link only. Do not link to it from any screen. */
 export const ARCHITECTURE_PATH = '/architecture'
 
+/** Public, linked from the project page. */
+export const ROADMAP_PATH = '/roadmap'
+
 function currentPath(): string {
   return window.location.pathname.replace(/\/+$/, '')
 }
@@ -48,6 +52,13 @@ export default function App() {
     return (
       <main>
         <ArchitecturePage />
+      </main>
+    )
+  }
+  if (currentPath() === ROADMAP_PATH) {
+    return (
+      <main>
+        <RoadmapPage />
       </main>
     )
   }
@@ -80,7 +91,7 @@ function AdminApp() {
   }, [])
 
   return (
-    <main>
+    <main className={token ? 'app-main' : undefined}>
       {token ? (
         <Dashboard token={token} onAuthError={handleAuthError} onSignOut={handleSignOut} />
       ) : (

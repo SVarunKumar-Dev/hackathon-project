@@ -3,6 +3,9 @@ import { ApiError, apiClient, type KavalClient } from '../api/client'
 import { usePolling } from '../hooks/usePolling'
 import { AuditTable } from './AuditTable'
 import { CountsPanel } from './CountsPanel'
+import { DecisionDonut } from './DecisionDonut'
+import { Icon } from './Icon'
+import { LatencyChart } from './LatencyChart'
 import { LlmSettings } from './LlmSettings'
 import { MetricCards } from './MetricCards'
 import { StatusBanner } from './StatusBanner'
@@ -59,40 +62,88 @@ export function Dashboard({
 
   return (
     <div className="dashboard">
-      <header className="topbar">
-        <h1>Kaval AI</h1>
-        <nav>
-          <a href="/project">Project</a>
-          <a href={docsUrl} target="_blank" rel="noopener noreferrer">
-            API docs (/docs)
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="brand-mark">
+            <Icon name="shield" size={24} />
+          </span>
+          <div>
+            <strong>Kaval AI</strong>
+            <span>Safety gateway</span>
+          </div>
+        </div>
+        <nav aria-label="Main">
+          <a href="#overview">
+            <Icon name="overview" /> Overview
           </a>
-          <button type="button" className="link-button" onClick={onSignOut}>
-            Sign out
+          <a href="#activity">
+            <Icon name="activity" /> Activity
+          </a>
+          <a href="#ai-provider">
+            <Icon name="ai" /> AI provider
+          </a>
+          <a href="/project" className="nav-gap">
+            <Icon name="info" /> Project
+          </a>
+          <a href={docsUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="code" /> API docs
+          </a>
+          <button type="button" onClick={onSignOut}>
+            <Icon name="signOut" /> Sign out
           </button>
         </nav>
-      </header>
+      </aside>
 
-      <StatusBanner error={error} />
-
-      {isLoading && !data ? (
-        <p role="status" className="muted">
-          Loading…
-        </p>
-      ) : data ? (
-        <>
-          <p className="muted small">
-            {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString()} · refreshes every ${intervalMs / 1000}s` : ''}
-          </p>
-          <MetricCards metrics={data.metrics} />
-          <div className="grid-2">
-            <CountsPanel title="By language" counts={data.metrics.byLanguage} />
-            <CountsPanel title="Masked entities" counts={data.metrics.maskedEntityCounts} />
+      <div className="content">
+        <header className="page-header" id="overview">
+          <div>
+            <h1>Gateway overview</h1>
+            <p className="muted">Every customer message, checked and masked before it reaches the AI.</p>
           </div>
-          <AuditTable items={data.items} />
-        </>
-      ) : null}
+          {!isLoading && (
+            <p className={`live ${error ? 'live-off' : ''}`}>
+              <span className="live-dot" />
+              {error ? 'Not updating' : 'Live'}
+              {lastUpdated && (
+                <span className="muted">
+                  Updated {lastUpdated.toLocaleTimeString()} · every {intervalMs / 1000}s
+                </span>
+              )}
+            </p>
+          )}
+        </header>
 
-      <LlmSettings token={token} onAuthError={onAuthError} client={client} />
+        <StatusBanner error={error} />
+
+        {isLoading && !data ? (
+          <p role="status" className="muted">
+            Loading…
+          </p>
+        ) : data ? (
+          <>
+            <MetricCards metrics={data.metrics} />
+            <div className="panels">
+              <DecisionDonut counts={data.metrics.byDecision} />
+              <CountsPanel title="By language" icon="language" counts={data.metrics.byLanguage} />
+              <CountsPanel
+                title="Masked entities"
+                icon="masked"
+                tone="masked"
+                rowIcons={{ AADHAAR: 'AADHAAR', PAN: 'PAN', PHONE: 'PHONE' }}
+                counts={data.metrics.maskedEntityCounts}
+              />
+            </div>
+            <div id="activity" className="stack">
+              <LatencyChart items={data.items} />
+              <AuditTable items={data.items} />
+            </div>
+          </>
+        ) : null}
+
+        <div id="ai-provider">
+          <LlmSettings token={token} onAuthError={onAuthError} client={client} />
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, apiClient, type KavalClient } from '../api/client'
 import { LLM_PROVIDERS, type LlmConfig, type LlmProvider } from '../api/types'
+import { Icon } from './Icon'
 
 const PROVIDER_LABEL: Record<LlmProvider, string> = {
   openai: 'OpenAI',
@@ -76,8 +77,11 @@ export function LlmSettings({ token, onAuthError, client = apiClient }: Props) {
 
   return (
     <section className="card llm-settings" aria-label="LLM provider">
-      <h3>LLM provider</h3>
-      <p className="small" data-testid="llm-active">
+      <h3 className="card-title">
+        <Icon name="ai" />
+        LLM provider
+      </h3>
+      <p className="llm-active" data-testid="llm-active">
         {active ? (
           <>
             Active: <strong>{PROVIDER_LABEL[active.provider]}</strong> · classifier{' '}
@@ -126,7 +130,8 @@ export function LlmSettings({ token, onAuthError, client = apiClient }: Props) {
           {saving ? 'Checking…' : 'Save'}
         </button>
       </form>
-      <p className="small muted">
+      <p className="small muted with-icon">
+        <Icon name="key" size={18} />
         The key is sent to the gateway once, checked with a small test call, and kept in server
         memory only. Use over localhost or HTTPS.
       </p>

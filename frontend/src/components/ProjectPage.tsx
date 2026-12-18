@@ -54,6 +54,7 @@ export function ProjectPage() {
       <header className="topbar">
         <h1>Kaval AI</h1>
         <nav aria-label="Project">
+          <a href="/roadmap">Roadmap</a>
           <a href="/">Admin dashboard</a>
           <a href="/docs" target="_blank" rel="noopener noreferrer">
             API docs (/docs)
